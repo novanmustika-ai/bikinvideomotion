@@ -1,0 +1,1523 @@
+<!doctype html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HTML to Video Studio — Browser Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-display: 'Outfit', system-ui, sans-serif;
+      --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background-color: #0B0D10;
+      color: #F4F4F5;
+    }
+    h1, h2, h3, .font-display { font-family: var(--font-display); }
+    code, pre, textarea.code-editor, .font-mono { font-family: var(--font-mono); }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .alpha-checkerboard {
+      background-color: #161920;
+      background-image:
+        linear-gradient(45deg, #21252F 25%, transparent 25%),
+        linear-gradient(-45deg, #21252F 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #21252F 75%),
+        linear-gradient(-45deg, transparent 75%, #21252F 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0F1217; }
+    ::-webkit-scrollbar-thumb { background: #272C36; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #373E4C; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#0B0D10] text-zinc-100 antialiased selection:bg-blue-600/30 selection:text-blue-100">
+
+  <!-- Top Bar -->
+  <header class="h-14 border-b border-white/10 bg-[#0F1218] px-4 md:px-6 flex items-center justify-between gap-4 shrink-0">
+    <button id="btn-brand" type="button" class="font-display text-base font-semibold tracking-tight text-zinc-100 whitespace-nowrap shrink-0 hover:text-white transition-colors">
+      HTML to Video Studio
+    </button>
+
+    <nav class="hidden md:flex items-center gap-7" aria-label="Navigasi utama">
+      <button data-tab="editor" class="nav-tab relative py-4 text-sm font-medium whitespace-nowrap shrink-0 text-zinc-100">
+        Editor & Preview
+        <span class="tab-underline absolute inset-x-0 bottom-0 h-0.5 bg-blue-500"></span>
+      </button>
+      <button data-tab="presets" class="nav-tab relative py-4 text-sm font-medium whitespace-nowrap shrink-0 text-zinc-400 hover:text-zinc-200">
+        Presets Animasi
+        <span class="tab-underline hidden absolute inset-x-0 bottom-0 h-0.5 bg-blue-500"></span>
+      </button>
+      <button data-tab="vault" class="nav-tab relative py-4 text-sm font-medium whitespace-nowrap shrink-0 text-zinc-400 hover:text-zinc-200">
+        <span id="nav-vault-label">Hasil Render</span>
+        <span class="tab-underline hidden absolute inset-x-0 bottom-0 h-0.5 bg-blue-500"></span>
+      </button>
+      <button data-tab="guide" class="nav-tab relative py-4 text-sm font-medium whitespace-nowrap shrink-0 text-zinc-400 hover:text-zinc-200">
+        Panduan Adobe Stock
+        <span class="tab-underline hidden absolute inset-x-0 bottom-0 h-0.5 bg-blue-500"></span>
+      </button>
+    </nav>
+
+    <button id="btn-header-render" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white transition-colors whitespace-nowrap shrink-0">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg>
+      <span id="btn-header-render-label">Render Video</span>
+    </button>
+  </header>
+
+  <!-- Mobile Tabs -->
+  <div class="flex md:hidden items-center gap-2 px-4 py-2 border-b border-white/8 bg-[#0F1218] overflow-x-auto">
+    <button data-tab="editor" class="mob-tab px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 bg-blue-600 text-white">Editor</button>
+    <button data-tab="presets" class="mob-tab px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 text-zinc-400 bg-white/5">Presets</button>
+    <button data-tab="vault" class="mob-tab px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 text-zinc-400 bg-white/5">Hasil Render</button>
+    <button data-tab="guide" class="mob-tab px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 text-zinc-400 bg-white/5">Adobe Stock</button>
+  </div>
+
+  <!-- Browser compatibility alert (hidden unless non-secure or no WebCodecs) -->
+  <div id="compat-banner" class="hidden px-4 py-2 bg-amber-500/10 border-b border-amber-500/30 text-amber-200 text-xs text-center"></div>
+
+  <!-- Main Content -->
+  <main class="flex-1 min-h-0">
+
+    <!-- TAB 1: EDITOR & PREVIEW -->
+    <section id="view-editor" class="h-[calc(100vh-3.5rem)] min-h-[640px] max-w-[1800px] mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+      <!-- Left: Code Editor -->
+      <div class="lg:col-span-4 min-h-[340px] lg:h-full flex flex-col bg-[#12151B] border border-white/8 rounded-xl overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 border-b border-white/8 bg-[#151921]">
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1 p-1 bg-[#0B0D10] rounded-lg border border-white/8">
+              <button id="mode-combined" type="button" class="px-2.5 py-1 text-xs font-medium rounded-md bg-[#1E2430] text-zinc-100">HTML Lengkap</button>
+              <button id="mode-split" type="button" class="px-2.5 py-1 text-xs font-medium rounded-md text-zinc-400 hover:text-zinc-200">HTML / CSS / JS</button>
+            </div>
+            <div id="split-tabs" class="hidden items-center gap-1 border-l border-white/10 pl-2">
+              <button data-split="html" class="split-btn px-2 py-1 text-xs font-medium rounded-md uppercase bg-blue-600/20 text-blue-300">HTML</button>
+              <button data-split="css" class="split-btn px-2 py-1 text-xs font-medium rounded-md uppercase text-zinc-400 hover:text-zinc-200">CSS</button>
+              <button data-split="js" class="split-btn px-2 py-1 text-xs font-medium rounded-md uppercase text-zinc-400 hover:text-zinc-200">JS</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button id="btn-paste" type="button" class="px-2.5 py-1.5 text-xs font-medium text-zinc-300 hover:text-white bg-white/5 hover:bg-white/10 rounded-md">Tempel</button>
+            <button id="btn-sample" type="button" class="px-2.5 py-1.5 text-xs font-medium text-zinc-300 hover:text-white bg-white/5 hover:bg-white/10 rounded-md">Contoh Loop</button>
+            <button id="btn-clear" type="button" class="px-2.5 py-1.5 text-xs font-medium text-zinc-400 hover:text-red-300 bg-white/5 hover:bg-red-500/10 rounded-md">Hapus</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between px-4 py-1.5 border-b border-white/5 bg-[#101318] text-xs text-zinc-400">
+          <span id="editor-subtitle">Tempel dokumen HTML lengkap atau potongan animasi HTML + CSS + JS</span>
+          <span id="editor-meta" class="font-mono tabular-nums text-zinc-400">0 baris</span>
+        </div>
+
+        <div class="relative flex-1 min-h-0 flex bg-[#0D1015]">
+          <textarea id="code-textarea" spellcheck="false" placeholder="Tempel kode HTML / CSS / JS animasi Anda di sini..." class="code-editor w-full h-full resize-none bg-transparent p-4 text-[13px] leading-6 text-zinc-200 placeholder:text-zinc-600 focus:outline-none overflow-auto"></textarea>
+        </div>
+      </div>
+
+      <!-- Center: Live Preview -->
+      <div class="lg:col-span-5 min-h-[340px] lg:h-full flex flex-col bg-[#12151B] border border-white/8 rounded-xl overflow-hidden">
+        <div class="flex items-center justify-between gap-4 px-4 py-2.5 border-b border-white/8 bg-[#151921]">
+          <div class="flex items-center gap-2 text-xs text-zinc-300">
+            <span class="font-medium text-zinc-100">Live Preview</span>
+            <span class="text-zinc-600">·</span>
+            <span id="preview-res-label" class="font-mono tabular-nums text-zinc-400">1920×1080</span>
+            <span class="text-zinc-600">·</span>
+            <span id="preview-bg-label" class="text-zinc-400">Solid Background</span>
+          </div>
+
+          <button id="btn-safe-guides" type="button" class="px-2.5 py-1 text-xs font-medium rounded-md bg-white/5 text-zinc-400 hover:text-zinc-200">
+            Garis Aman
+          </button>
+        </div>
+
+        <div id="stage-container" class="relative flex-1 min-h-0 flex items-center justify-center bg-[#090B0E] overflow-hidden">
+          <div id="stage-frame-box" class="relative overflow-hidden border border-white/15 shadow-2xl bg-[#060913]" style="width: 480px; height: 270px;">
+            <iframe id="preview-iframe" title="Live Preview Animasi" sandbox="allow-scripts allow-same-origin" style="transform-origin: top left; border: 0; background: transparent; pointer-events: none;"></iframe>
+            <div id="safe-guides-overlay" class="hidden pointer-events-none absolute inset-0">
+              <div class="absolute inset-[5%] border border-dashed border-blue-400/50"></div>
+              <div class="absolute inset-[10%] border border-dashed border-amber-400/45"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 px-4 py-2.5 border-t border-white/8 bg-[#151921]">
+          <button id="btn-play-pause" type="button" aria-label="Putar atau jeda" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-white/8 hover:bg-white/14 text-zinc-100 shrink-0">
+            <svg id="icon-pause" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+            <svg id="icon-play" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </button>
+
+          <button id="btn-restart" type="button" aria-label="Ulangi dari detik 0" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-white/5 hover:bg-white/12 text-zinc-300 shrink-0">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          </button>
+
+          <input id="timeline-scrubber" type="range" min="0" max="10000" step="20" value="0" class="flex-1 h-1.5 accent-blue-500 cursor-pointer" />
+
+          <span id="timecode-label" class="font-mono tabular-nums text-xs text-zinc-300 shrink-0">00:00.00 / 00:10.00</span>
+        </div>
+      </div>
+
+      <!-- Right: Render Settings -->
+      <aside class="lg:col-span-3 min-h-[420px] lg:h-full flex flex-col bg-[#12151B] border border-white/8 rounded-xl overflow-hidden">
+        <div class="px-4 py-3 border-b border-white/8 bg-[#151921]">
+          <h2 class="font-display text-sm font-semibold text-zinc-100">Pengaturan Render & Ekspor</h2>
+          <p class="text-xs text-zinc-400 mt-0.5">100% di browser: WebCodecs MP4 & ProRes 4444 WASM.</p>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-4 space-y-5">
+          <div>
+            <label for="input-title" class="block text-xs font-medium text-zinc-300 mb-1.5">Judul Project (Nama File)</label>
+            <input id="input-title" type="text" placeholder="Contoh: Gelombang Sutra 4K" class="w-full px-3 py-2 text-sm bg-[#0B0D10] border border-white/10 rounded-lg text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-blue-500" />
+          </div>
+
+          <div class="pt-4 border-t border-white/8">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-medium text-zinc-300">Resolusi Output</span>
+              <span id="settings-res-dims" class="font-mono tabular-nums text-xs text-zinc-400">1920 × 1080</span>
+            </div>
+            <div id="res-grid" class="grid grid-cols-2 gap-1.5"></div>
+          </div>
+
+          <div class="pt-4 border-t border-white/8 space-y-4">
+            <div>
+              <span class="block text-xs font-medium text-zinc-300 mb-2">Frame Rate (FPS)</span>
+              <div id="fps-grid" class="grid grid-cols-4 gap-1.5 p-1 bg-[#0B0D10] rounded-lg border border-white/8"></div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium text-zinc-300">Durasi Video</span>
+                <span id="duration-summary" class="font-mono tabular-nums text-xs text-zinc-400">10 detik · 300 frame</span>
+              </div>
+              <div id="duration-quick-grid" class="grid grid-cols-4 gap-1.5 mb-2"></div>
+              <div class="flex items-center gap-3">
+                <input id="duration-range" type="range" min="3" max="30" step="1" value="10" class="flex-1 h-1.5 accent-blue-500 cursor-pointer" />
+                <input id="duration-number" type="number" min="1" max="60" value="10" class="w-16 px-2 py-1 text-xs font-mono tabular-nums text-right bg-[#0B0D10] border border-white/10 rounded-md text-zinc-100 focus:outline-none focus:border-blue-500" />
+              </div>
+              <div id="duration-warning" class="hidden mt-2 text-xs text-amber-400">⚠ Adobe Stock mewajibkan durasi minimal 5 detik.</div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-white/8 space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-medium text-zinc-200">Transparent Background (Alpha)</div>
+                <div class="text-[11px] text-zinc-400 mt-0.5">Untuk ekspor MOV overlay tanpa latar</div>
+              </div>
+              <button id="btn-transparent-toggle" type="button" role="switch" aria-checked="false" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border border-white/10 transition-colors bg-[#0B0D10]">
+                <span id="transparent-knob" class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white transition-transform translate-x-0.5 mt-0.5"></span>
+              </button>
+            </div>
+
+            <div id="transparent-options" class="hidden space-y-2.5 pt-1">
+              <label class="flex items-start gap-2.5 text-xs text-zinc-300 cursor-pointer">
+                <input id="chk-strip-bg" type="checkbox" checked class="mt-0.5 accent-blue-500" />
+                <span>Hapus warna latar <code>body</code> otomatis agar menjadi overlay transparan.</span>
+              </label>
+              <div class="text-[11px] text-zinc-400 bg-[#0D1015] border border-white/8 rounded-lg p-2.5">
+                Codec MOV: <span class="text-zinc-200 font-medium">Apple ProRes 4444 (RGBA Alpha)</span>
+              </div>
+            </div>
+
+            <div id="solid-bg-options" class="flex items-center justify-between gap-3 pt-1">
+              <label for="input-solid-bg" class="text-xs text-zinc-400">Warna latar fallback (MP4)</label>
+              <div class="flex items-center gap-2">
+                <input id="input-solid-bg" type="color" value="#060913" class="w-7 h-7 rounded bg-transparent border border-white/15 cursor-pointer" />
+                <span id="solid-bg-hex" class="font-mono text-xs text-zinc-300 uppercase">#060913</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Render Progress -->
+          <div id="progress-box" class="hidden pt-4 border-t border-white/8 space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span id="progress-title" class="font-medium text-zinc-200">Sedang Merender</span>
+              <span id="progress-percent" class="font-mono tabular-nums text-zinc-300">0%</span>
+            </div>
+            <div class="w-full h-2 bg-[#0B0D10] rounded-full overflow-hidden border border-white/8">
+              <div id="progress-bar" class="h-full bg-blue-500 transition-all duration-150" style="width: 0%"></div>
+            </div>
+            <div id="progress-thumb-wrap" class="hidden overflow-hidden rounded-lg border border-white/10 bg-[#090B0E] aspect-video flex items-center justify-center">
+              <img id="progress-thumb" alt="Preview frame" class="max-h-full max-w-full object-contain" />
+            </div>
+            <div id="progress-message" class="text-xs text-zinc-400"></div>
+            <div id="progress-stats" class="flex items-center justify-between text-[11px] font-mono tabular-nums text-zinc-400">
+              <span id="progress-frames">Frame 0/0</span>
+              <span id="progress-eta">Sisa ~0s</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Render Buttons -->
+        <div class="p-4 border-t border-white/8 bg-[#151921] space-y-2">
+          <button id="btn-abort" type="button" class="hidden w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium bg-red-600/20 hover:bg-red-600/30 text-red-200 border border-red-500/40">
+            Batalkan Proses Render
+          </button>
+
+          <div id="render-actions" class="space-y-2">
+            <button id="btn-render-mp4" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium bg-blue-600 hover:bg-blue-500 text-white transition-colors">
+              Render jadi MP4 (H.264 GPU)
+            </button>
+            <button id="btn-render-mov" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium bg-white/8 hover:bg-white/14 text-zinc-100 border border-white/10 transition-colors">
+              Render MOV Overlay (ProRes 4444 Alpha)
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between text-[11px] text-zinc-400 pt-1">
+            <span>Auto-download + simpan di sesi</span>
+            <span id="footer-spec-summary" class="font-mono tabular-nums">1080p · 30fps · 10s</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- TAB 2: PRESETS GALERI -->
+    <section id="view-presets" class="hidden max-w-6xl mx-auto px-6 py-8">
+      <div class="mb-8">
+        <h1 class="font-display text-2xl font-semibold text-zinc-100 tracking-tight">Presets Animasi Siap Render</h1>
+        <p class="text-sm text-zinc-400 mt-1.5 max-w-2xl">Pilih template animasi 10 detik di bawah ini untuk langsung dimuat ke editor, dimodifikasi, atau dirender ke MP4 4K / MOV transparan.</p>
+      </div>
+      <div id="presets-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- TAB 3: HASIL RENDER -->
+    <section id="view-vault" class="hidden max-w-6xl mx-auto px-6 py-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <h1 class="font-display text-2xl font-semibold text-zinc-100 tracking-tight">Hasil Render Sesi Ini</h1>
+          <p class="text-sm text-zinc-400 mt-1.5">File video hasil render di browser tersedia di sini selama tab belum ditutup.</p>
+        </div>
+        <div class="flex items-center gap-1 p-1 bg-[#12151B] border border-white/10 rounded-lg self-start">
+          <button data-vfilter="all" class="vfilter-btn px-3 py-1 text-xs font-medium rounded-md bg-[#1E2430] text-zinc-100">Semua</button>
+          <button data-vfilter="mp4" class="vfilter-btn px-3 py-1 text-xs font-medium rounded-md text-zinc-400">MP4 Video</button>
+          <button data-vfilter="mov" class="vfilter-btn px-3 py-1 text-xs font-medium rounded-md text-zinc-400">MOV Alpha</button>
+        </div>
+      </div>
+      <div id="vault-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+    </section>
+
+    <!-- TAB 4: PANDUAN ADOBE STOCK -->
+    <section id="view-guide" class="hidden max-w-5xl mx-auto px-6 py-8 space-y-8">
+      <div>
+        <h1 class="font-display text-2xl font-semibold text-zinc-100 tracking-tight">Standar Ekspor Adobe Stock</h1>
+        <p class="text-sm text-zinc-400 mt-1.5 max-w-2xl">Ringkasan teknis spesifikasi video dan overlay transparan agar berkas MP4 maupun MOV lolos kurasi Adobe Stock Contributor.</p>
+      </div>
+      <div class="bg-[#12151B] border border-white/8 rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-white/8 bg-[#151921] text-xs font-medium text-zinc-300">
+                <th class="py-3 px-4">Kategori Aset</th>
+                <th class="py-3 px-4">Format & Codec</th>
+                <th class="py-3 px-4">Resolusi / Ketentuan</th>
+                <th class="py-3 px-4">Catatan</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/8 text-sm">
+              <tr>
+                <td class="py-3.5 px-4 font-medium text-zinc-100">Video Latar / Footage</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-blue-300">MP4 (H.264)</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-zinc-300">3840×2160 (4K) / 1920×1080</td>
+                <td class="py-3.5 px-4 text-xs text-zinc-400">Di-encode dengan WebCodecs GPU + fastStart in-memory.</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-4 font-medium text-zinc-100">Overlay Transparan</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-blue-300">MOV (Apple ProRes 4444)</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-zinc-300">3840×2160 / 1920×1080</td>
+                <td class="py-3.5 px-4 text-xs text-zinc-400">Aktifkan Transparent Background lalu klik Render MOV Overlay.</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-4 font-medium text-zinc-100">Durasi & FPS</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-blue-300">5 – 60 detik · 24/25/30/60 fps</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-zinc-300">Constant Frame Rate</td>
+                <td class="py-3.5 px-4 text-xs text-zinc-400">Durasi 10 detik seamless loop paling banyak dicari.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="bg-[#12151B] border border-white/8 rounded-xl p-6 space-y-2.5 text-sm text-zinc-300">
+        <h2 class="font-display text-base font-semibold text-zinc-100 mb-3">Tips Browser & Hosting</h2>
+        <p>• Gunakan browser <strong>Google Chrome</strong> atau <strong>Microsoft Edge</strong> versi terbaru agar fitur WebCodecs MP4 (akselerasi GPU) berjalan optimal.</p>
+        <p>• Jangan tutup tab saat proses render berjalan. Kamu tetap bisa membuka tab lain tanpa memperlambat render karena capture tidak terkunci FPS layar.</p>
+        <p>• Untuk file MOV transparan, pastikan saat upload ke Adobe Stock Contributor Portal kamu mencentang opsi <em>"Transparent Background"</em>.</p>
+      </div>
+    </section>
+
+  </main>
+
+<script type="module">
+const RESOLUTION_PRESETS = [
+  { id: '4k', shortLabel: '4K UHD', width: 3840, height: 2160 },
+  { id: '2k', shortLabel: '2K QHD', width: 2560, height: 1440 },
+  { id: '1080p', shortLabel: '1080p FHD', width: 1920, height: 1080 },
+  { id: '720p', shortLabel: '720p HD', width: 1280, height: 720 },
+  { id: 'vertical_1080', shortLabel: '9:16 Vertical', width: 1080, height: 1920 },
+  { id: 'square_1080', shortLabel: '1:1 Square', width: 1080, height: 1080 },
+];
+
+const ANIMATION_PRESETS = [
+  {
+    id: 'silk-waves-4k',
+    title: 'Gelombang Sutra Abstrak',
+    category: 'Latar Belakang 4K',
+    recommendedFormat: 'mp4',
+    transparentRecommended: false,
+    description: 'Gelombang kurva parametrik berlapis dengan gradasi biru kobalt dan perak yang menyambung mulus tepat 10 detik.',
+    durationSec: 10,
+    combinedHtml: `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8" />
+<style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:100%;height:100%;overflow:hidden;background:#060913}canvas{display:block;width:100%;height:100%}</style>
+</head><body><canvas id="stage"></canvas>
+<script>
+const canvas = document.getElementById('stage');
+const ctx = canvas.getContext('2d');
+function resize(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resize(); window.addEventListener('resize', resize);
+const DURATION_MS = 10000, RIBBONS = 14;
+function render(now) {
+  const w = canvas.width, h = canvas.height;
+  const phase = ((now % DURATION_MS) / DURATION_MS) * Math.PI * 2;
+  ctx.clearRect(0, 0, w, h);
+  if (getComputedStyle(document.body).backgroundColor !== 'rgba(0, 0, 0, 0)') {
+    const bg = ctx.createRadialGradient(w*0.5, h*0.45, w*0.05, w*0.5, h*0.5, w*0.75);
+    bg.addColorStop(0, '#0F1A36'); bg.addColorStop(0.55, '#080D1B'); bg.addColorStop(1, '#04060D');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+  }
+  for (let r = 0; r < RIBBONS; r++) {
+    const ratio = r / (RIBBONS - 1), baseY = h * (0.28 + ratio * 0.48), amp = h * (0.09 + Math.sin(ratio * Math.PI) * 0.08), freq = 1.6 + ratio * 1.1;
+    ctx.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const u = i / 120, x = u * w;
+      const y = baseY + (Math.sin(u * Math.PI * freq + phase + r * 0.35) * 0.65 + Math.cos(u * Math.PI * (freq * 0.7) - phase * 2 + r * 0.5) * 0.35) * amp;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    const grad = ctx.createLinearGradient(0, baseY - amp, w, baseY + amp);
+    const alpha = 0.14 + Math.sin(ratio * Math.PI) * 0.38;
+    grad.addColorStop(0, 'rgba(37,99,235,0)');
+    grad.addColorStop(0.25, 'rgba(59,130,246,' + alpha + ')');
+    grad.addColorStop(0.55, 'rgba(147,197,253,' + (alpha * 1.15) + ')');
+    grad.addColorStop(0.85, 'rgba(96,165,250,' + (alpha * 0.8) + ')');
+    grad.addColorStop(1, 'rgba(37,99,235,0)');
+    ctx.strokeStyle = grad; ctx.lineWidth = Math.max(1.5, w * 0.0022); ctx.stroke();
+  }
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+\x3c/script></body></html>`
+  },
+  {
+    id: 'broadcast-lower-third',
+    title: 'Lower Third Broadcast',
+    category: 'Overlay Transparan',
+    recommendedFormat: 'mov',
+    transparentRecommended: true,
+    description: 'Grafis titel profesional bergaya siaran dengan animasi masuk, jeda baca, dan keluar dalam 10 detik pada latar transparan.',
+    durationSec: 10,
+    combinedHtml: `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8" />
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:transparent;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+  .safe-frame{position:relative;width:100%;height:100%;display:flex;align-items:flex-end;padding:7% 6.5%}
+  .lower-third{display:flex;align-items:stretch;filter:drop-shadow(0 18px 40px rgba(0,0,0,0.45));animation:slideCycle 10s cubic-bezier(0.16,1,0.3,1) infinite}
+  .accent-bar{width:clamp(6px,0.55vw,14px);background:linear-gradient(180deg,#3B82F6 0%,#1D4ED8 100%);border-radius:3px 0 0 3px;transform-origin:bottom;animation:barGrow 10s cubic-bezier(0.16,1,0.3,1) infinite}
+  .plate{background:rgba(12,15,22,0.92);border:1px solid rgba(255,255,255,0.14);border-left:none;border-radius:0 8px 8px 0;padding:clamp(14px,1.4vw,32px) clamp(24px,2.4vw,56px);overflow:hidden}
+  .kicker{font-size:clamp(11px,1.05vw,24px);font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#60A5FA;margin-bottom:clamp(4px,0.4vw,10px);animation:textReveal 10s ease infinite}
+  .headline{font-size:clamp(20px,2.3vw,54px);font-weight:700;letter-spacing:-0.02em;color:#FFF;line-height:1.1;animation:textReveal 10s ease infinite}
+  .subline{font-size:clamp(12px,1.15vw,26px);color:#A1A1AA;margin-top:clamp(4px,0.45vw,10px);animation:textReveal 10s ease infinite}
+  @keyframes slideCycle{0%{opacity:0;transform:translateX(-60px)}10%{opacity:1;transform:translateX(0)}85%{opacity:1;transform:translateX(0)}95%,100%{opacity:0;transform:translateX(-40px)}}
+  @keyframes barGrow{0%{transform:scaleY(0)}8%{transform:scaleY(1)}88%{transform:scaleY(1)}96%,100%{transform:scaleY(0)}}
+  @keyframes textReveal{0%,5%{opacity:0;transform:translateY(10px)}14%,84%{opacity:1;transform:translateY(0)}93%,100%{opacity:0;transform:translateY(-6px)}}
+</style></head><body>
+  <div class="safe-frame"><div class="lower-third"><div class="accent-bar"></div><div class="plate">
+    <div class="kicker">Live Keynote Session</div>
+    <div class="headline">Elena Rostova</div>
+    <div class="subline">Principal Motion Architect · Zurich Studio</div>
+  </div></div></div>
+</body></html>`
+  },
+  {
+    id: 'hud-orbital-ring',
+    title: 'HUD Orbital Reticle',
+    category: 'Overlay Transparan',
+    recommendedFormat: 'mov',
+    transparentRecommended: true,
+    description: 'Elemen antarmuka HUD presisi dengan cincin rotasi berlawanan arah dan indikator sudut untuk overlay video teknologi.',
+    durationSec: 10,
+    combinedHtml: `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8" />
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:transparent;display:flex;align-items:center;justify-content:center}
+  .hud-wrap{position:relative;width:56vmin;height:56vmin}
+  svg{width:100%;height:100%;overflow:visible}
+  .ring-outer{transform-origin:200px 200px;animation:spinCW 10s linear infinite}
+  .ring-mid{transform-origin:200px 200px;animation:spinCCW 10s linear infinite}
+  .pulse-core{transform-origin:200px 200px;animation:pulseCore 2.5s ease-in-out infinite}
+  @keyframes spinCW{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+  @keyframes spinCCW{from{transform:rotate(360deg)}to{transform:rotate(0deg)}}
+  @keyframes pulseCore{0%,100%{transform:scale(0.95);opacity:0.75}50%{transform:scale(1.06);opacity:1}}
+</style></head><body>
+  <div class="hud-wrap"><svg viewBox="0 0 400 400">
+    <g class="ring-outer">
+      <circle cx="200" cy="200" r="184" fill="none" stroke="rgba(96,165,250,0.35)" stroke-width="1.5" stroke-dasharray="14 8"/>
+      <circle cx="200" cy="200" r="172" fill="none" stroke="#3B82F6" stroke-width="3" stroke-dasharray="90 190 40 220" stroke-linecap="round"/>
+      <line x1="200" y1="4" x2="200" y2="20" stroke="#93C5FD" stroke-width="2"/>
+      <line x1="200" y1="380" x2="200" y2="396" stroke="#93C5FD" stroke-width="2"/>
+      <line x1="4" y1="200" x2="20" y2="200" stroke="#93C5FD" stroke-width="2"/>
+      <line x1="380" y1="200" x2="396" y2="200" stroke="#93C5FD" stroke-width="2"/>
+    </g>
+    <g class="ring-mid">
+      <circle cx="200" cy="200" r="142" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+      <circle cx="200" cy="200" r="132" fill="none" stroke="#60A5FA" stroke-width="5" stroke-dasharray="4 14"/>
+      <path d="M 200 78 A 122 122 0 0 1 322 200" fill="none" stroke="#F8FAFC" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M 200 322 A 122 122 0 0 1 78 200" fill="none" stroke="#F8FAFC" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <g class="pulse-core">
+      <circle cx="200" cy="200" r="76" fill="rgba(15,23,42,0.55)" stroke="#3B82F6" stroke-width="1.5"/>
+      <circle cx="200" cy="200" r="8" fill="#60A5FA"/>
+      <line x1="176" y1="200" x2="190" y2="200" stroke="#E2E8F0" stroke-width="1.5"/>
+      <line x1="210" y1="200" x2="224" y2="200" stroke="#E2E8F0" stroke-width="1.5"/>
+      <line x1="200" y1="176" x2="200" y2="190" stroke="#E2E8F0" stroke-width="1.5"/>
+      <line x1="200" y1="210" x2="200" y2="224" stroke="#E2E8F0" stroke-width="1.5"/>
+    </g>
+  </svg></div>
+</body></html>`
+  },
+  {
+    id: 'geometric-grid-loop',
+    title: 'Perspektif Grid Geometris',
+    category: 'Latar Belakang 4K',
+    recommendedFormat: 'mp4',
+    transparentRecommended: false,
+    description: 'Lantai grid perspektif 3D bergerak tak berujung dengan cahaya horison bersih, dirancang untuk loop presentasi dan stok video.',
+    durationSec: 10,
+    combinedHtml: `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8" />
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#070A12}
+  .scene{position:relative;width:100%;height:100%;perspective:75vh;overflow:hidden;background:radial-gradient(circle at 50% 44%,#15254B 0%,#090E1C 52%,#05070E 100%)}
+  .horizon-glow{position:absolute;left:0;right:0;top:44%;height:4px;background:linear-gradient(90deg,transparent 5%,#3B82F6 35%,#93C5FD 50%,#3B82F6 65%,transparent 95%);box-shadow:0 0 45px 10px rgba(59,130,246,0.45)}
+  .grid-plane{position:absolute;left:-50%;right:-50%;top:44%;height:140%;transform-origin:top center;transform:rotateX(74deg);background-image:linear-gradient(to right,rgba(96,165,250,0.28) 1px,transparent 1px),linear-gradient(to bottom,rgba(96,165,250,0.28) 1px,transparent 1px);background-size:80px 80px;animation:gridScroll 2s linear infinite;-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,1) 0%,rgba(0,0,0,0.85) 45%,rgba(0,0,0,0) 95%);mask-image:linear-gradient(to bottom,rgba(0,0,0,1) 0%,rgba(0,0,0,0.85) 45%,rgba(0,0,0,0) 95%)}
+  @keyframes gridScroll{from{background-position:0 0}to{background-position:0 80px}}
+</style></head><body>
+  <div class="scene"><div class="grid-plane"></div><div class="horizon-glow"></div></div>
+</body></html>`
+  },
+  {
+    id: 'constellation-particles',
+    title: 'Konstelasi Partikel Jaringan',
+    category: 'Latar Belakang 4K',
+    recommendedFormat: 'mp4',
+    transparentRecommended: false,
+    description: 'Jaringan partikel geometris deterministik dengan orbit periodik tepat 10 detik sehingga looping tanpa jeda.',
+    durationSec: 10,
+    combinedHtml: `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8" />
+<style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:100%;height:100%;overflow:hidden;background:#080B11}canvas{display:block;width:100%;height:100%}</style>
+</head><body><canvas id="net"></canvas>
+<script>
+const canvas = document.getElementById('net'), ctx = canvas.getContext('2d');
+function resize(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resize(); window.addEventListener('resize', resize);
+let seed = 4219;
+function rand(){ seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }
+const nodes = Array.from({ length: 54 }, () => ({ bx: 0.08 + rand() * 0.84, by: 0.08 + rand() * 0.84, rx: 0.025 + rand() * 0.055, ry: 0.025 + rand() * 0.055, phase: rand() * Math.PI * 2, freqX: rand() > 0.5 ? 1 : 2, freqY: rand() > 0.5 ? 1 : 2, radius: 2 + rand() * 2.5 }));
+const DURATION_MS = 10000;
+function draw(now) {
+  const w = canvas.width, h = canvas.height, t = ((now % DURATION_MS) / DURATION_MS) * Math.PI * 2;
+  ctx.clearRect(0, 0, w, h);
+  if (getComputedStyle(document.body).backgroundColor !== 'rgba(0, 0, 0, 0)') {
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, '#090D16'); bg.addColorStop(1, '#0E1525');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+  }
+  const pos = nodes.map(n => ({ x: (n.bx + Math.sin(t * n.freqX + n.phase) * n.rx) * w, y: (n.by + Math.cos(t * n.freqY + n.phase * 1.3) * n.ry) * h, r: n.radius * (w / 1280) }));
+  const maxDist = w * 0.16; ctx.lineWidth = Math.max(1, w * 0.0009);
+  for (let i = 0; i < pos.length; i++) {
+    for (let j = i + 1; j < pos.length; j++) {
+      const dist = Math.hypot(pos[i].x - pos[j].x, pos[i].y - pos[j].y);
+      if (dist < maxDist) {
+        ctx.strokeStyle = 'rgba(96,165,250,' + ((1 - dist / maxDist) * 0.35) + ')';
+        ctx.beginPath(); ctx.moveTo(pos[i].x, pos[i].y); ctx.lineTo(pos[j].x, pos[j].y); ctx.stroke();
+      }
+    }
+  }
+  for (const p of pos) { ctx.fillStyle = '#93C5FD'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+\x3c/script></body></html>`
+  }
+];
+
+const STORAGE_CODE_KEY = 'html_video_studio_standalone_code_v1';
+const STORAGE_CFG_KEY = 'html_video_studio_standalone_cfg_v1';
+
+const state = {
+  tab: 'editor',
+  splitTab: 'html',
+  isPaused: false,
+  showSafeGuides: false,
+  isRendering: false,
+  abortController: null,
+  vaultFilter: 'all',
+  renders: [],
+  code: (() => {
+    try {
+      const s = localStorage.getItem(STORAGE_CODE_KEY);
+      if (s) return JSON.parse(s);
+    } catch {}
+    return {
+      mode: 'combined',
+      combinedHtml: ANIMATION_PRESETS[0].combinedHtml,
+      html: '<div class="card">\n  <h1>Motion Studio</h1>\n  <p>Siap render 10 detik</p>\n</div>',
+      css: `html, body {\n  margin: 0;\n  width: 100%;\n  height: 100%;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: transparent;\n  font-family: system-ui, sans-serif;\n}\n.card {\n  padding: 48px 72px;\n  border-radius: 16px;\n  background: rgba(15, 23, 42, 0.9);\n  border: 1px solid rgba(255, 255, 255, 0.15);\n  color: #fff;\n  text-align: center;\n  animation: floatLoop 10s ease-in-out infinite;\n}\n@keyframes floatLoop {\n  0%, 100% { transform: translateY(0px) scale(1); }\n  50% { transform: translateY(-24px) scale(1.03); }\n}`,
+      js: '// Kode JS animasi opsional'
+    };
+  })(),
+  config: (() => {
+    const def = {
+      title: ANIMATION_PRESETS[0].title,
+      resolutionId: '1080p',
+      fps: 30,
+      durationSec: 10,
+      transparentMode: false,
+      stripBodyBackground: true,
+      solidBgColor: '#060913'
+    };
+    try {
+      const s = localStorage.getItem(STORAGE_CFG_KEY);
+      if (s) return { ...def, ...JSON.parse(s) };
+    } catch {}
+    return def;
+  })()
+};
+
+// Compat check
+const compatBanner = document.getElementById('compat-banner');
+if (!window.isSecureContext) {
+  compatBanner.textContent = 'Peringatan: Halaman dibuka di luar HTTPS/localhost. Fitur WebCodecs MP4 membutuhkan HTTPS (misal GitHub Pages) atau localhost.';
+  compatBanner.classList.remove('hidden');
+} else if (typeof VideoEncoder === 'undefined') {
+  compatBanner.textContent = 'Browser ini belum mendukung WebCodecs MP4. Gunakan Google Chrome / Microsoft Edge untuk export MP4 (MOV ProRes tetap berjalan).';
+  compatBanner.classList.remove('hidden');
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_CODE_KEY, JSON.stringify(state.code));
+    localStorage.setItem(STORAGE_CFG_KEY, JSON.stringify(state.config));
+  } catch {}
+}
+
+function buildSourceCode(code) {
+  if (code.mode === 'combined') return code.combinedHtml;
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><style>${code.css}</style></head><body>${code.html}\x3cscript>${code.js}\x3c/script></body></html>`;
+}
+
+function createStudioShimScript(deterministic, durationSec) {
+  const durationMs = Math.max(1000, Math.round(durationSec * 1000));
+  if (deterministic) {
+    return `\x3cscript>
+(function() {
+  var VIRTUAL_NOW = 0, BASE_EPOCH = 1767225600000, rafIdCounter = 1, rafQueue = new Map(), timerIdCounter = 1, timers = new Map();
+  var origGetContext = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function(type, attrs) {
+    if (type === 'webgl' || type === 'webgl2' || type === 'experimental-webgl') {
+      return origGetContext.call(this, type, Object.assign({}, attrs || {}, { preserveDrawingBuffer: true, alpha: true }));
+    }
+    return origGetContext.call(this, type, attrs);
+  };
+  performance.now = function() { return VIRTUAL_NOW; };
+  Date.now = function() { return BASE_EPOCH + VIRTUAL_NOW; };
+  window.requestAnimationFrame = function(cb) { var id = rafIdCounter++; rafQueue.set(id, cb); return id; };
+  window.cancelAnimationFrame = function(id) { rafQueue.delete(id); };
+  window.setTimeout = function(fn, delay) {
+    var args = Array.prototype.slice.call(arguments, 2), id = timerIdCounter++;
+    timers.set(id, { fn: fn, args: args, triggerAt: VIRTUAL_NOW + Math.max(0, Number(delay) || 0), interval: null });
+    return id;
+  };
+  window.clearTimeout = function(id) { timers.delete(id); };
+  window.setInterval = function(fn, delay) {
+    var args = Array.prototype.slice.call(arguments, 2), interval = Math.max(1, Number(delay) || 16), id = timerIdCounter++;
+    timers.set(id, { fn: fn, args: args, triggerAt: VIRTUAL_NOW + interval, interval: interval });
+    return id;
+  };
+  window.clearInterval = function(id) { timers.delete(id); };
+  window.__studioStepTo = function(targetMs) {
+    VIRTUAL_NOW = targetMs;
+    var dueIds = [];
+    timers.forEach(function(item, id) { if (item.triggerAt <= VIRTUAL_NOW) dueIds.push(id); });
+    for (var i = 0; i < dueIds.length; i++) {
+      var item = timers.get(dueIds[i]); if (!item) continue;
+      if (item.interval !== null) item.triggerAt = VIRTUAL_NOW + item.interval; else timers.delete(dueIds[i]);
+      try { if (typeof item.fn === 'function') item.fn.apply(window, item.args); } catch (e) {}
+    }
+    var callbacks = Array.from(rafQueue.values()); rafQueue.clear();
+    for (var j = 0; j < callbacks.length; j++) { try { callbacks[j](VIRTUAL_NOW); } catch (e) {} }
+    if (typeof document.getAnimations === 'function') {
+      try {
+        var anims = document.getAnimations({ subtree: true });
+        for (var k = 0; k < anims.length; k++) {
+          if (anims[k].playState !== 'paused') anims[k].pause();
+          anims[k].currentTime = VIRTUAL_NOW;
+        }
+      } catch (e) {}
+    }
+  };
+})();
+\x3c/script>`;
+  }
+  return `\x3cscript>
+(function() {
+  var DURATION_MS = ${durationMs}, isPaused = false, virtualTime = 0, lastWall = performance.now();
+  var origPerfNow = performance.now.bind(performance), origRaf = window.requestAnimationFrame.bind(window);
+  var listeners = new Map(), nextId = 1;
+  window.requestAnimationFrame = function(cb) { var id = nextId++; listeners.set(id, cb); return id; };
+  window.cancelAnimationFrame = function(id) { listeners.delete(id); };
+  function tick(wallNow) {
+    var dt = Math.min(100, Math.max(0, wallNow - lastWall)); lastWall = wallNow;
+    if (!isPaused) {
+      virtualTime = (virtualTime + dt) % DURATION_MS;
+      var cbs = Array.from(listeners.values()); listeners.clear();
+      for (var i = 0; i < cbs.length; i++) { try { cbs[i](virtualTime); } catch (e) {} }
+    }
+    try { window.parent.postMessage({ type: 'studio:time', timeMs: virtualTime }, '*'); } catch (e) {}
+    origRaf(tick);
+  }
+  origRaf(tick);
+  window.addEventListener('message', function(ev) {
+    var msg = ev.data; if (!msg || typeof msg !== 'object') return;
+    if (msg.type === 'studio:pause') {
+      isPaused = true;
+      if (document.getAnimations) document.getAnimations({ subtree: true }).forEach(function(a){ a.pause(); });
+    } else if (msg.type === 'studio:play') {
+      isPaused = false; lastWall = origPerfNow();
+      if (document.getAnimations) document.getAnimations({ subtree: true }).forEach(function(a){ a.play(); });
+    } else if (msg.type === 'studio:seek') {
+      virtualTime = Math.max(0, Math.min(DURATION_MS, Number(msg.timeMs) || 0));
+      if (document.getAnimations) document.getAnimations({ subtree: true }).forEach(function(a){ a.pause(); a.currentTime = virtualTime; });
+      var cbs = Array.from(listeners.values()); listeners.clear();
+      for (var i = 0; i < cbs.length; i++) { try { cbs[i](virtualTime); } catch (e) {} }
+    }
+  });
+})();
+\x3c/script>`;
+}
+
+function prepareHtmlDocument(rawSource, opts) {
+  const trimmed = rawSource.trim();
+  let htmlDoc = trimmed;
+  if (!/<html[\s>]/i.test(trimmed)) {
+    htmlDoc = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden}</style></head><body>${trimmed}</body></html>`;
+  }
+  const shim = createStudioShimScript(opts.deterministic, opts.durationSec);
+  const bgOverride = opts.transparentMode
+    ? opts.stripBodyBackground
+      ? `<style id="__studio_bg__">html,body{background:transparent!important;background-color:transparent!important;background-image:none!important}</style>`
+      : `<style id="__studio_bg__">:where(html,body){background-color:transparent}</style>`
+    : `<style id="__studio_bg__">:where(html,body){background-color:${opts.solidBgColor}}</style>`;
+
+  if (/<head[^>]*>/i.test(htmlDoc)) htmlDoc = htmlDoc.replace(/<head([^>]*)>/i, `<head$1>\n${shim}`);
+  else htmlDoc = htmlDoc.replace(/<html([^>]*)>/i, `<html$1>\n<head>${shim}</head>`);
+  if (/<\/head>/i.test(htmlDoc)) htmlDoc = htmlDoc.replace(/<\/head>/i, `${bgOverride}\n</head>`);
+  else htmlDoc = `${bgOverride}\n${htmlDoc}`;
+  return htmlDoc;
+}
+
+const ANIMATED_STYLE_PROPS = [
+  'transform', 'transformOrigin', 'opacity', 'filter', 'clipPath',
+  'backgroundColor', 'backgroundImage', 'backgroundPosition', 'backgroundSize',
+  'color', 'borderColor', 'borderRadius', 'boxShadow',
+  'width', 'height', 'left', 'top', 'right', 'bottom',
+  'strokeDashoffset', 'strokeDasharray', 'fill', 'stroke'
+];
+
+function isCanvasOnlyScene(doc) {
+  const canvases = Array.from(doc.querySelectorAll('canvas'));
+  if (canvases.length === 0) return null;
+  const win = doc.defaultView, htmlEl = doc.documentElement, body = doc.body;
+  if (!body || !win) return null;
+  const htmlCs = win.getComputedStyle(htmlEl), bodyCs = win.getComputedStyle(body);
+  if (htmlCs.backgroundImage !== 'none' || bodyCs.backgroundImage !== 'none') return null;
+
+  let bgColor = null;
+  if (bodyCs.backgroundColor !== 'rgba(0, 0, 0, 0)' && bodyCs.backgroundColor !== 'transparent') bgColor = bodyCs.backgroundColor;
+  else if (htmlCs.backgroundColor !== 'rgba(0, 0, 0, 0)' && htmlCs.backgroundColor !== 'transparent') bgColor = htmlCs.backgroundColor;
+
+  const walker = doc.createTreeWalker(body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+  let node = walker.nextNode();
+  while (node) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      if (node.textContent && node.textContent.trim().length > 0) {
+        const pt = node.parentElement?.tagName.toLowerCase();
+        if (pt !== 'script' && pt !== 'style') return null;
+      }
+    } else if (node.nodeType === Node.ELEMENT_NODE) {
+      const tag = node.tagName.toLowerCase();
+      if (tag === 'canvas') {
+        const cs = win.getComputedStyle(node);
+        if (cs.opacity !== '1' || cs.filter !== 'none' || cs.transform !== 'none') return null;
+      } else if (tag !== 'body' && tag !== 'script' && tag !== 'style') {
+        const cs = win.getComputedStyle(node);
+        if (
+          (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') ||
+          cs.backgroundImage !== 'none' ||
+          parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderLeftWidth) > 0 ||
+          tag === 'svg' || tag === 'img'
+        ) return null;
+      }
+    }
+    node = walker.nextNode();
+  }
+  return { canvases, bgColor };
+}
+
+function yieldToBrowser() {
+  if (typeof MessageChannel !== 'undefined') {
+    return new Promise((resolve) => {
+      const ch = new MessageChannel();
+      ch.port1.onmessage = () => resolve();
+      ch.port2.postMessage(null);
+    });
+  }
+  return new Promise((r) => setTimeout(r, 0));
+}
+
+async function rasterizeIframeToCanvas(iframe, ctx, width, height, transparentMode, solidBgColor, cachedCheck) {
+  const doc = iframe.contentDocument, win = iframe.contentWindow;
+  if (!doc || !win) throw new Error('Iframe dokumen tidak dapat diakses.');
+  if (transparentMode) ctx.clearRect(0, 0, width, height);
+
+  if (!cachedCheck.checked || cachedCheck.isCanvasOnly) {
+    const canvasScene = isCanvasOnlyScene(doc);
+    cachedCheck.checked = true;
+    cachedCheck.isCanvasOnly = Boolean(canvasScene);
+    if (canvasScene) {
+      if (!transparentMode) {
+        ctx.fillStyle = canvasScene.bgColor || solidBgColor;
+        ctx.fillRect(0, 0, width, height);
+      }
+      for (const cvs of canvasScene.canvases) {
+        const rect = cvs.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) ctx.drawImage(cvs, rect.left, rect.top, rect.width, rect.height);
+      }
+      return;
+    }
+  }
+
+  if (!transparentMode) {
+    ctx.fillStyle = solidBgColor;
+    ctx.fillRect(0, 0, width, height);
+  }
+
+  doc.documentElement.getBoundingClientRect();
+  const rootOrig = doc.documentElement;
+  const cleanClone = rootOrig.cloneNode(true);
+  const origList = [rootOrig, ...Array.from(rootOrig.querySelectorAll('*'))];
+  const cloneList = [cleanClone, ...Array.from(cleanClone.querySelectorAll('*'))];
+  const canvasReps = [];
+
+  for (let i = 0; i < origList.length && i < cloneList.length; i++) {
+    const oEl = origList[i], cEl = cloneList[i], tag = oEl.tagName.toLowerCase();
+    if (tag === 'canvas') {
+      const img = doc.createElement('img');
+      try { img.src = oEl.toDataURL('image/png'); } catch {}
+      const rect = oEl.getBoundingClientRect();
+      img.setAttribute('style', cEl.getAttribute('style') || '');
+      img.style.width = `${rect.width || oEl.width}px`;
+      img.style.height = `${rect.height || oEl.height}px`;
+      img.style.display = win.getComputedStyle(oEl).display;
+      canvasReps.push({ target: cEl, img });
+      continue;
+    }
+    if (tag === 'script' || tag === 'style' || tag === 'head' || tag === 'meta' || tag === 'link') continue;
+    if (typeof oEl.getAnimations === 'function' && oEl.getAnimations().length > 0) {
+      const cs = win.getComputedStyle(oEl);
+      for (const prop of ANIMATED_STYLE_PROPS) {
+        const val = cs[prop];
+        if (typeof val === 'string' && val.length > 0) cEl.style[prop] = val;
+      }
+      cEl.style.setProperty('animation', 'none', 'important');
+      cEl.style.setProperty('transition', 'none', 'important');
+    }
+  }
+
+  for (const r of canvasReps) r.target.parentNode?.replaceChild(r.img, r.target);
+  cleanClone.querySelectorAll('script').forEach((s) => s.remove());
+  cleanClone.querySelectorAll('link[rel="stylesheet"]').forEach((l) => {
+    const href = l.getAttribute('href') || '';
+    if (href.startsWith('http://') || href.startsWith('https://')) l.remove();
+  });
+  cleanClone.querySelectorAll('style').forEach((st) => {
+    if (st.textContent && st.textContent.includes('@import')) {
+      st.textContent = st.textContent.replace(/@import\s+[^;]+;/g, '');
+    }
+  });
+  cleanClone.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+  cleanClone.style.width = `${width}px`;
+  cleanClone.style.height = `${height}px`;
+
+  const serialized = new XMLSerializer().serializeToString(cleanClone);
+  const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><foreignObject width="100%" height="100%">${serialized}</foreignObject></svg>`;
+  const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgMarkup)}`;
+
+  await new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => { ctx.drawImage(img, 0, 0, width, height); resolve(); };
+    img.onerror = () => reject(new Error('Gagal merasterisasi DOM/CSS ke frame. Pastikan tidak ada resource eksternal terblokir CORS.'));
+    img.src = svgUrl;
+  });
+}
+
+function sanitizeSlug(s) {
+  return (s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'studio-render';
+}
+
+function triggerDownload(blob, fileName) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  return url;
+}
+
+async function pickH264Codec(width, height, fps, bitrate) {
+  const candidates = ['avc1.640034', 'avc1.640033', 'avc1.64002a', 'avc1.640028', 'avc1.4d0033', 'avc1.420028', 'avc1.42001f'];
+  for (const codec of candidates) {
+    try {
+      const check = await VideoEncoder.isConfigSupported({ codec, width, height, bitrate, framerate: fps });
+      if (check.supported) return codec;
+    } catch {}
+  }
+  return null;
+}
+
+// UI DOM References
+const codeTextarea = document.getElementById('code-textarea');
+const previewIframe = document.getElementById('preview-iframe');
+const stageContainer = document.getElementById('stage-container');
+const stageFrameBox = document.getElementById('stage-frame-box');
+const scrubber = document.getElementById('timeline-scrubber');
+const timecodeLabel = document.getElementById('timecode-label');
+
+function formatTimecode(ms) {
+  const s = Math.max(0, ms) / 1000;
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${(s % 60).toFixed(2).padStart(5, '0')}`;
+}
+
+function getActiveEditorText() {
+  if (state.code.mode === 'combined') return state.code.combinedHtml;
+  return state.code[state.splitTab] || '';
+}
+
+function updateEditorUI() {
+  const txt = getActiveEditorText();
+  codeTextarea.value = txt;
+  const lines = txt.split('\n').length;
+  const bytes = new Blob([txt]).size;
+  document.getElementById('editor-meta').textContent = `${lines} baris · ${bytes >= 1024 ? (bytes / 1024).toFixed(1) + ' KB' : bytes + ' B'}`;
+  document.getElementById('mode-combined').className = `px-2.5 py-1 text-xs font-medium rounded-md ${state.code.mode === 'combined' ? 'bg-[#1E2430] text-zinc-100' : 'text-zinc-400 hover:text-zinc-200'}`;
+  document.getElementById('mode-split').className = `px-2.5 py-1 text-xs font-medium rounded-md ${state.code.mode === 'split' ? 'bg-[#1E2430] text-zinc-100' : 'text-zinc-400 hover:text-zinc-200'}`;
+  const splitTabs = document.getElementById('split-tabs');
+  splitTabs.classList.toggle('hidden', state.code.mode !== 'split');
+  splitTabs.classList.toggle('flex', state.code.mode === 'split');
+  document.querySelectorAll('.split-btn').forEach((b) => {
+    const active = b.dataset.split === state.splitTab;
+    b.className = `split-btn px-2 py-1 text-xs font-medium rounded-md uppercase ${active ? 'bg-blue-600/20 text-blue-300' : 'text-zinc-400 hover:text-zinc-200'}`;
+  });
+  document.getElementById('editor-subtitle').textContent = state.code.mode === 'combined'
+    ? 'Tempel dokumen HTML lengkap atau potongan animasi HTML + CSS + JS'
+    : `Mengedit bagian ${state.splitTab.toUpperCase()}`;
+}
+
+let previewTimer = null;
+function refreshPreview(immediate = false) {
+  const run = () => {
+    const res = RESOLUTION_PRESETS.find((r) => r.id === state.config.resolutionId) || RESOLUTION_PRESETS[2];
+    const rect = stageContainer.getBoundingClientRect();
+    const availW = Math.max(120, rect.width - 24);
+    const availH = Math.max(120, rect.height - 24);
+    const scale = Math.min(availW / res.width, availH / res.height);
+    const dw = Math.round(res.width * scale), dh = Math.round(res.height * scale);
+
+    stageFrameBox.style.width = `${dw}px`;
+    stageFrameBox.style.height = `${dh}px`;
+    stageFrameBox.className = `relative overflow-hidden border border-white/15 shadow-2xl ${state.config.transparentMode ? 'alpha-checkerboard' : ''}`;
+    stageFrameBox.style.backgroundColor = state.config.transparentMode ? '' : state.config.solidBgColor;
+
+    previewIframe.style.width = `${res.width}px`;
+    previewIframe.style.height = `${res.height}px`;
+    previewIframe.style.transform = `scale(${scale})`;
+
+    document.getElementById('preview-res-label').textContent = `${res.width}×${res.height}`;
+    document.getElementById('preview-bg-label').textContent = state.config.transparentMode ? 'Alpha Transparan' : 'Solid Background';
+    scrubber.max = String(Math.max(1000, state.config.durationSec * 1000));
+
+    const raw = buildSourceCode(state.code);
+    previewIframe.srcdoc = prepareHtmlDocument(raw, {
+      deterministic: false,
+      durationSec: state.config.durationSec,
+      transparentMode: state.config.transparentMode,
+      stripBodyBackground: state.config.stripBodyBackground,
+      solidBgColor: state.config.solidBgColor
+    });
+    state.isPaused = false;
+    document.getElementById('icon-pause').classList.remove('hidden');
+    document.getElementById('icon-play').classList.add('hidden');
+  };
+  clearTimeout(previewTimer);
+  if (immediate) run(); else previewTimer = setTimeout(run, 250);
+}
+
+function updateSettingsUI() {
+  const cfg = state.config;
+  const res = RESOLUTION_PRESETS.find((r) => r.id === cfg.resolutionId) || RESOLUTION_PRESETS[2];
+  document.getElementById('input-title').value = cfg.title;
+  document.getElementById('settings-res-dims').textContent = `${res.width} × ${res.height}`;
+  document.getElementById('duration-summary').textContent = `${cfg.durationSec} detik · ${Math.round(cfg.fps * cfg.durationSec)} frame`;
+  document.getElementById('duration-range').value = String(Math.min(30, Math.max(3, cfg.durationSec)));
+  document.getElementById('duration-number').value = String(cfg.durationSec);
+  document.getElementById('duration-warning').classList.toggle('hidden', cfg.durationSec >= 5 && cfg.durationSec <= 60);
+  document.getElementById('footer-spec-summary').textContent = `${res.shortLabel} · ${cfg.fps}fps · ${cfg.durationSec}s`;
+
+  // Resolution buttons
+  const resGrid = document.getElementById('res-grid');
+  resGrid.innerHTML = '';
+  for (const r of RESOLUTION_PRESETS) {
+    const active = r.id === cfg.resolutionId;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.disabled = state.isRendering;
+    btn.className = `flex flex-col items-start px-3 py-2 rounded-lg border text-left transition-colors ${active ? 'bg-blue-600/15 border-blue-500/60 text-zinc-100' : 'bg-[#0D1015] border-white/8 text-zinc-400 hover:text-zinc-200'}`;
+    btn.innerHTML = `<span class="text-xs font-semibold">${r.shortLabel}</span><span class="font-mono tabular-nums text-[11px] text-zinc-400 mt-0.5">${r.width}×${r.height}</span>`;
+    btn.onclick = () => { state.config.resolutionId = r.id; saveState(); updateSettingsUI(); refreshPreview(true); };
+    resGrid.appendChild(btn);
+  }
+
+  // FPS buttons
+  const fpsGrid = document.getElementById('fps-grid');
+  fpsGrid.innerHTML = '';
+  for (const f of [24, 25, 30, 60]) {
+    const active = f === cfg.fps;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.disabled = state.isRendering;
+    btn.className = `py-1.5 text-xs font-mono tabular-nums font-medium rounded-md ${active ? 'bg-[#1F2633] text-zinc-100' : 'text-zinc-400 hover:text-zinc-200'}`;
+    btn.textContent = String(f);
+    btn.onclick = () => { state.config.fps = f; saveState(); updateSettingsUI(); };
+    fpsGrid.appendChild(btn);
+  }
+
+  // Quick duration buttons
+  const durGrid = document.getElementById('duration-quick-grid');
+  durGrid.innerHTML = '';
+  for (const sec of [5, 10, 15, 20]) {
+    const active = sec === cfg.durationSec;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.disabled = state.isRendering;
+    btn.className = `py-1.5 text-xs font-mono tabular-nums font-medium rounded-lg border ${active ? 'bg-blue-600/15 border-blue-500/60 text-zinc-100' : 'bg-[#0D1015] border-white/8 text-zinc-400 hover:text-zinc-200'}`;
+    btn.textContent = `${sec}s`;
+    btn.onclick = () => { state.config.durationSec = sec; saveState(); updateSettingsUI(); refreshPreview(true); };
+    durGrid.appendChild(btn);
+  }
+
+  // Transparent toggle
+  const toggleBtn = document.getElementById('btn-transparent-toggle');
+  const knob = document.getElementById('transparent-knob');
+  toggleBtn.setAttribute('aria-checked', String(cfg.transparentMode));
+  toggleBtn.className = `relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border border-white/10 transition-colors ${cfg.transparentMode ? 'bg-blue-600' : 'bg-[#0B0D10]'}`;
+  knob.className = `pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white transition-transform mt-0.5 ${cfg.transparentMode ? 'translate-x-5' : 'translate-x-0.5'}`;
+  document.getElementById('transparent-options').classList.toggle('hidden', !cfg.transparentMode);
+  document.getElementById('solid-bg-options').classList.toggle('hidden', cfg.transparentMode);
+  document.getElementById('chk-strip-bg').checked = cfg.stripBodyBackground;
+  document.getElementById('input-solid-bg').value = cfg.solidBgColor;
+  document.getElementById('solid-bg-hex').textContent = cfg.solidBgColor;
+
+  // Primary button highlight
+  const mp4Btn = document.getElementById('btn-render-mp4');
+  const movBtn = document.getElementById('btn-render-mov');
+  mp4Btn.className = `w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${!cfg.transparentMode ? 'bg-blue-600 hover:bg-blue-500 text-white' : 'bg-white/8 hover:bg-white/14 text-zinc-100 border border-white/10'}`;
+  movBtn.className = `w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${cfg.transparentMode ? 'bg-blue-600 hover:bg-blue-500 text-white' : 'bg-white/8 hover:bg-white/14 text-zinc-100 border border-white/10'}`;
+}
+
+function setProgressUI(opts) {
+  const box = document.getElementById('progress-box');
+  if (opts.status === 'idle') { box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  document.getElementById('progress-title').textContent =
+    opts.status === 'done' ? 'Render Selesai' : opts.status === 'error' ? 'Render Gagal' : 'Sedang Merender';
+  document.getElementById('progress-percent').textContent = `${opts.percent}%`;
+  const bar = document.getElementById('progress-bar');
+  bar.style.width = `${opts.percent}%`;
+  bar.className = `h-full transition-all duration-150 ${opts.status === 'error' ? 'bg-red-500' : opts.status === 'done' ? 'bg-emerald-500' : 'bg-blue-500'}`;
+  document.getElementById('progress-message').textContent = opts.message || '';
+  document.getElementById('progress-frames').textContent = `Frame ${opts.currentFrame}/${opts.totalFrames}`;
+  document.getElementById('progress-eta').textContent = `Sisa ~${Math.max(0, Math.round((opts.etaMs || 0) / 1000))}s`;
+  const thumbWrap = document.getElementById('progress-thumb-wrap');
+  if (opts.thumbUrl && opts.status === 'capturing') {
+    thumbWrap.classList.remove('hidden');
+    document.getElementById('progress-thumb').src = opts.thumbUrl;
+  } else if (opts.status !== 'capturing') {
+    thumbWrap.classList.add('hidden');
+  }
+}
+
+function setRenderingLock(busy) {
+  state.isRendering = busy;
+  document.getElementById('btn-abort').classList.toggle('hidden', !busy);
+  document.getElementById('render-actions').classList.toggle('hidden', busy);
+  document.getElementById('btn-header-render').disabled = busy;
+  document.getElementById('btn-header-render-label').textContent = busy ? 'Merender...' : 'Render Video';
+  updateSettingsUI();
+}
+
+async function runBrowserRender(format) {
+  if (state.isRendering) return;
+  if (format === 'mov' && !state.config.transparentMode) {
+    state.config.transparentMode = true;
+    saveState();
+    updateSettingsUI();
+    refreshPreview(true);
+  }
+
+  const resPreset = RESOLUTION_PRESETS.find((r) => r.id === state.config.resolutionId) || RESOLUTION_PRESETS[2];
+  const width = resPreset.width % 2 === 0 ? resPreset.width : resPreset.width - 1;
+  const height = resPreset.height % 2 === 0 ? resPreset.height : resPreset.height - 1;
+  const fps = state.config.fps;
+  const durationSec = state.config.durationSec;
+  const totalFrames = Math.max(1, Math.round(fps * durationSec));
+  const transparent = format === 'mov' ? state.config.transparentMode : false;
+
+  const controller = new AbortController();
+  state.abortController = controller;
+  setRenderingLock(true);
+
+  let iframe = null;
+  let videoEncoder = null;
+  let proresEnc = null;
+  let isProresPool = false;
+
+  try {
+    setProgressUI({ status: 'preparing', percent: 2, currentFrame: 0, totalFrames, etaMs: 0, message: 'Memuat encoder browser...' });
+
+    let muxer = null;
+    if (format === 'mp4') {
+      if (typeof VideoEncoder === 'undefined') {
+        throw new Error('Browser tidak mendukung WebCodecs VideoEncoder. Buka lewat HTTPS di Chrome atau Edge.');
+      }
+      const bitrate = Math.round(Math.max(6_000_000, Math.min(45_000_000, width * height * fps * 0.16)));
+      const codec = await pickH264Codec(width, height, fps, bitrate);
+      if (!codec) throw new Error(`Codec H.264 tidak mendukung resolusi ${width}×${height} @ ${fps}fps di perangkat ini.`);
+
+      const { Muxer, ArrayBufferTarget } = await import('https://cdn.jsdelivr.net/npm/mp4-muxer/+esm');
+      muxer = new Muxer({
+        target: new ArrayBufferTarget(),
+        video: { codec: 'avc', width, height },
+        fastStart: 'in-memory',
+        firstTimestampBehavior: 'offset'
+      });
+
+      let encoderError = null;
+      videoEncoder = new VideoEncoder({
+        output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+        error: (e) => { encoderError = e; }
+      });
+      videoEncoder.configure({ codec, width, height, bitrate, framerate: fps });
+      videoEncoder.__getError = () => encoderError;
+    } else {
+      const coreMod = await import('https://cdn.jsdelivr.net/npm/prores-wasm-encoder/+esm');
+      const profile = coreMod.ProResProfile.P4444;
+      try {
+        const parMod = await import('https://cdn.jsdelivr.net/npm/prores-wasm-encoder/parallel/+esm');
+        proresEnc = await parMod.createProResEncoderPool({ width, height, frameRate: fps, profile });
+        isProresPool = true;
+      } catch {
+        proresEnc = await coreMod.createProResEncoder();
+        proresEnc.initialize({ width, height, frameRate: fps, profile });
+        isProresPool = false;
+      }
+    }
+
+    // Mount offscreen iframe
+    const preparedDoc = prepareHtmlDocument(buildSourceCode(state.code), {
+      deterministic: true,
+      durationSec,
+      transparentMode: transparent,
+      stripBodyBackground: state.config.stripBodyBackground,
+      solidBgColor: state.config.solidBgColor
+    });
+
+    iframe = document.createElement('iframe');
+    iframe.style.cssText = `position:fixed;left:-99999px;top:0;width:${width}px;height:${height}px;border:0;opacity:0;pointer-events:none`;
+    iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+    document.body.appendChild(iframe);
+
+    await new Promise((resolve) => {
+      iframe.addEventListener('load', resolve, { once: true });
+      iframe.srcdoc = preparedDoc;
+    });
+    await new Promise((r) => setTimeout(r, 40));
+
+    const offscreen = document.createElement('canvas');
+    offscreen.width = width;
+    offscreen.height = height;
+    const ctx = offscreen.getContext('2d', { alpha: transparent });
+
+    const miniCanvas = document.createElement('canvas');
+    miniCanvas.width = 320;
+    miniCanvas.height = Math.max(180, Math.round((320 * height) / width));
+    const miniCtx = miniCanvas.getContext('2d');
+
+    const iframeWin = iframe.contentWindow;
+    if (!iframeWin || typeof iframeWin.__studioStepTo !== 'function') {
+      throw new Error('Engine waktu deterministik gagal dimuat di iframe.');
+    }
+
+    const startedAt = performance.now();
+    const cachedCheck = { checked: false, isCanvasOnly: false };
+    let midThumbDataUrl = '';
+    const midIdx = Math.floor(totalFrames / 2);
+
+    for (let i = 0; i < totalFrames; i++) {
+      if (controller.signal.aborted) throw new DOMException('Render dibatalkan.', 'AbortError');
+
+      iframeWin.__studioStepTo((i / fps) * 1000);
+      await yieldToBrowser();
+
+      await rasterizeIframeToCanvas(iframe, ctx, width, height, transparent, state.config.solidBgColor, cachedCheck);
+
+      if (format === 'mp4') {
+        const err = videoEncoder.__getError();
+        if (err) throw err;
+        while (videoEncoder.encodeQueueSize > 8) {
+          if (controller.signal.aborted) throw new DOMException('Render dibatalkan.', 'AbortError');
+          await yieldToBrowser();
+        }
+        const timestampUs = Math.round((i * 1_000_000) / fps);
+        const durationUs = Math.round(1_000_000 / fps);
+        const vf = new VideoFrame(offscreen, { timestamp: timestampUs, duration: durationUs });
+        videoEncoder.encode(vf, { keyFrame: i % (fps * 2) === 0 });
+        vf.close();
+      } else {
+        if (isProresPool) {
+          await proresEnc.addFrameFromCanvas(offscreen);
+        } else {
+          proresEnc.addFrameFromCanvas(offscreen);
+        }
+      }
+
+      if (miniCtx && (i % 8 === 0 || i === midIdx || i === totalFrames - 1)) {
+        miniCtx.clearRect(0, 0, miniCanvas.width, miniCanvas.height);
+        miniCtx.drawImage(offscreen, 0, 0, miniCanvas.width, miniCanvas.height);
+        const url = miniCanvas.toDataURL('image/jpeg', 0.72);
+        if (i === midIdx || !midThumbDataUrl) midThumbDataUrl = url;
+        const elapsed = performance.now() - startedAt;
+        const eta = (elapsed / (i + 1)) * (totalFrames - (i + 1));
+        setProgressUI({
+          status: 'capturing',
+          percent: Math.round(((i + 1) / totalFrames) * 90),
+          currentFrame: i + 1,
+          totalFrames,
+          etaMs: eta,
+          thumbUrl: url,
+          message: `Meng-encode frame ${i + 1} dari ${totalFrames} (${width}×${height})...`
+        });
+      }
+    }
+
+    setProgressUI({ status: 'encoding', percent: 94, currentFrame: totalFrames, totalFrames, etaMs: 1000, message: 'Menyelesaikan file video...' });
+
+    let outBlob;
+    if (format === 'mp4') {
+      await videoEncoder.flush();
+      muxer.finalize();
+      outBlob = new Blob([muxer.target.buffer], { type: 'video/mp4' });
+      videoEncoder.close();
+      videoEncoder = null;
+    } else {
+      if (isProresPool && typeof proresEnc.finalizeToBlob === 'function') {
+        outBlob = await proresEnc.finalizeToBlob();
+      } else {
+        const bytes = isProresPool ? await proresEnc.finalize() : proresEnc.finalize();
+        outBlob = new Blob([bytes], { type: 'video/quicktime' });
+      }
+      proresEnc.destroy();
+      proresEnc = null;
+    }
+
+    const slug = sanitizeSlug(state.config.title);
+    const suffix = format === 'mov' && transparent ? 'alpha-overlay' : `${width}x${height}`;
+    const fileName = `${slug}-${suffix}-${fps}fps.${format}`;
+    const objectUrl = triggerDownload(outBlob, fileName);
+
+    state.renders.unshift({
+      id: String(Date.now()),
+      title: state.config.title || 'Animasi Studio',
+      fileName,
+      format,
+      width,
+      height,
+      fps,
+      durationSec,
+      transparent,
+      sizeBytes: outBlob.size,
+      objectUrl,
+      thumbUrl: midThumbDataUrl,
+      stockOk: durationSec >= 5 && durationSec <= 60
+    });
+    renderVault();
+
+    setProgressUI({
+      status: 'done',
+      percent: 100,
+      currentFrame: totalFrames,
+      totalFrames,
+      etaMs: 0,
+      message: `Selesai! ${fileName} otomatis diunduh (${(outBlob.size / (1024 * 1024)).toFixed(1)} MB).`
+    });
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      setProgressUI({ status: 'idle', percent: 0, currentFrame: 0, totalFrames: 0 });
+    } else {
+      setProgressUI({
+        status: 'error',
+        percent: 0,
+        currentFrame: 0,
+        totalFrames,
+        message: err.message || 'Gagal merender video.'
+      });
+    }
+  } finally {
+    try { videoEncoder?.close(); } catch {}
+    try { proresEnc?.destroy(); } catch {}
+    if (iframe && iframe.parentNode) iframe.parentNode.removeChild(iframe);
+    state.abortController = null;
+    setRenderingLock(false);
+  }
+}
+
+function switchTab(tab) {
+  state.tab = tab;
+  ['editor', 'presets', 'vault', 'guide'].forEach((t) => {
+    document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+  });
+  document.querySelectorAll('.nav-tab').forEach((btn) => {
+    const active = btn.dataset.tab === tab;
+    btn.className = `nav-tab relative py-4 text-sm font-medium whitespace-nowrap shrink-0 ${active ? 'text-zinc-100' : 'text-zinc-400 hover:text-zinc-200'}`;
+    btn.querySelector('.tab-underline').classList.toggle('hidden', !active);
+  });
+  document.querySelectorAll('.mob-tab').forEach((btn) => {
+    const active = btn.dataset.tab === tab;
+    btn.className = `mob-tab px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 ${active ? 'bg-blue-600 text-white' : 'text-zinc-400 bg-white/5'}`;
+  });
+  if (tab === 'editor') setTimeout(() => refreshPreview(true), 20);
+}
+
+function renderPresetsGallery() {
+  const grid = document.getElementById('presets-grid');
+  grid.innerHTML = '';
+  for (const preset of ANIMATION_PRESETS) {
+    const card = document.createElement('article');
+    card.className = 'flex flex-col bg-[#12151B] border border-white/8 rounded-xl overflow-hidden hover:border-white/20 transition-colors';
+    const previewDoc = prepareHtmlDocument(preset.combinedHtml, {
+      deterministic: false, durationSec: preset.durationSec,
+      transparentMode: preset.transparentRecommended, stripBodyBackground: false, solidBgColor: '#060913'
+    });
+    card.innerHTML = `
+      <div class="relative aspect-video overflow-hidden border-b border-white/8 ${preset.transparentRecommended ? 'alpha-checkerboard' : 'bg-[#060913]'}">
+        <iframe title="${preset.title}" sandbox="allow-scripts" loading="lazy" class="w-[1280px] h-[720px] origin-top-left pointer-events-none border-0" style="transform:scale(0.28)"></iframe>
+      </div>
+      <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+        <div>
+          <div class="text-xs text-zinc-400 mb-1.5">${preset.category} · <span class="font-mono">${preset.durationSec}s</span> · ${preset.recommendedFormat === 'mov' ? 'MOV Alpha' : 'MP4 4K'}</div>
+          <h2 class="font-display text-base font-semibold text-zinc-100">${preset.title}</h2>
+          <p class="text-sm text-zinc-400 mt-1.5 leading-relaxed">${preset.description}</p>
+        </div>
+        <button type="button" class="load-preset-btn w-full px-4 py-2 rounded-lg text-sm font-medium bg-white/8 hover:bg-blue-600 text-zinc-100 transition-colors">Muat ke Editor</button>
+      </div>
+    `;
+    card.querySelector('iframe').srcdoc = previewDoc;
+    card.querySelector('.load-preset-btn').onclick = () => {
+      state.code.mode = 'combined';
+      state.code.combinedHtml = preset.combinedHtml;
+      state.config.title = preset.title;
+      state.config.durationSec = preset.durationSec;
+      state.config.transparentMode = preset.transparentRecommended;
+      saveState();
+      updateEditorUI();
+      updateSettingsUI();
+      switchTab('editor');
+    };
+    grid.appendChild(card);
+  }
+}
+
+function renderVault() {
+  document.getElementById('nav-vault-label').textContent = state.renders.length > 0 ? `Hasil Render (${state.renders.length})` : 'Hasil Render';
+  const grid = document.getElementById('vault-grid');
+  const list = state.renders.filter((r) => state.vaultFilter === 'all' || r.format === state.vaultFilter);
+  grid.innerHTML = '';
+
+  if (list.length === 0) {
+    grid.innerHTML = `<div class="md:col-span-2 py-14 px-6 text-center bg-[#12151B] border border-white/8 rounded-xl"><p class="text-zinc-300 font-medium">Belum ada video yang dirender di sesi ini</p><p class="text-sm text-zinc-400 mt-1">Render animasi dari tab Editor untuk mengunduh MP4 atau MOV.</p></div>`;
+    return;
+  }
+
+  for (const item of list) {
+    const mb = (item.sizeBytes / (1024 * 1024)).toFixed(1) + ' MB';
+    const card = document.createElement('article');
+    card.className = 'flex flex-col bg-[#12151B] border border-white/8 rounded-xl overflow-hidden';
+    card.innerHTML = `
+      <div class="relative aspect-video border-b border-white/8 overflow-hidden ${item.transparent ? 'alpha-checkerboard' : 'bg-[#090B0E]'}">
+        ${item.format === 'mp4'
+          ? `<video src="${item.objectUrl}" controls loop muted playsinline class="w-full h-full object-contain"></video>`
+          : `<img src="${item.thumbUrl}" alt="${item.title}" class="w-full h-full object-contain" />`}
+      </div>
+      <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+        <div>
+          <div class="flex items-start justify-between gap-3">
+            <h2 class="font-display text-base font-semibold text-zinc-100 truncate">${item.title}</h2>
+            <span class="font-mono text-xs text-zinc-400 shrink-0">${mb}</span>
+          </div>
+          <div class="mt-1.5 text-xs text-zinc-400 font-mono">${item.width}×${item.height} · ${item.fps} fps · ${item.durationSec}s · ${item.format.toUpperCase()}${item.transparent ? ' Alpha' : ''}</div>
+          <div class="mt-2.5 text-xs ${item.stockOk ? 'text-emerald-400' : 'text-amber-400'}">${item.stockOk ? '✓ Durasi & resolusi siap Adobe Stock' : '⚠ Periksa durasi (minimal 5 detik untuk Adobe Stock)'}</div>
+        </div>
+        <div class="flex items-center gap-3">
+          <a href="${item.objectUrl}" download="${item.fileName}" class="flex-1 inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 hover:bg-blue-500 text-white">Unduh .${item.format.toUpperCase()}</a>
+          <button type="button" class="del-btn px-3 py-2 rounded-lg text-sm bg-white/5 hover:bg-red-500/20 text-zinc-400 hover:text-red-300 border border-white/8">Hapus</button>
+        </div>
+      </div>
+    `;
+    card.querySelector('.del-btn').onclick = () => {
+      URL.revokeObjectURL(item.objectUrl);
+      state.renders = state.renders.filter((r) => r.id !== item.id);
+      renderVault();
+    };
+    grid.appendChild(card);
+  }
+}
+
+// Event Listeners
+document.getElementById('btn-brand').onclick = () => switchTab('editor');
+document.querySelectorAll('.nav-tab, .mob-tab').forEach((b) => { b.onclick = () => switchTab(b.dataset.tab); });
+document.querySelectorAll('.vfilter-btn').forEach((b) => {
+  b.onclick = () => {
+    state.vaultFilter = b.dataset.vfilter;
+    document.querySelectorAll('.vfilter-btn').forEach((x) => {
+      x.className = `vfilter-btn px-3 py-1 text-xs font-medium rounded-md ${x.dataset.vfilter === state.vaultFilter ? 'bg-[#1E2430] text-zinc-100' : 'text-zinc-400'}`;
+    });
+    renderVault();
+  };
+});
+
+document.getElementById('mode-combined').onclick = () => { state.code.mode = 'combined'; saveState(); updateEditorUI(); refreshPreview(true); };
+document.getElementById('mode-split').onclick = () => { state.code.mode = 'split'; saveState(); updateEditorUI(); refreshPreview(true); };
+document.querySelectorAll('.split-btn').forEach((b) => { b.onclick = () => { state.splitTab = b.dataset.split; updateEditorUI(); }; });
+
+codeTextarea.addEventListener('input', () => {
+  if (state.code.mode === 'combined') state.code.combinedHtml = codeTextarea.value;
+  else state.code[state.splitTab] = codeTextarea.value;
+  saveState();
+  const bytes = new Blob([codeTextarea.value]).size;
+  document.getElementById('editor-meta').textContent = `${codeTextarea.value.split('\n').length} baris · ${bytes >= 1024 ? (bytes / 1024).toFixed(1) + ' KB' : bytes + ' B'}`;
+  refreshPreview(false);
+});
+codeTextarea.addEventListener('keydown', (e) => {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const s = codeTextarea.selectionStart, end = codeTextarea.selectionEnd;
+    codeTextarea.value = codeTextarea.value.slice(0, s) + '  ' + codeTextarea.value.slice(end);
+    codeTextarea.selectionStart = codeTextarea.selectionEnd = s + 2;
+    codeTextarea.dispatchEvent(new Event('input'));
+  }
+});
+
+document.getElementById('btn-paste').onclick = async () => {
+  try {
+    const text = await navigator.clipboard.readText();
+    if (text.trim()) { codeTextarea.value = text; codeTextarea.dispatchEvent(new Event('input')); }
+  } catch { alert('Gunakan Ctrl+V / Cmd+V langsung di kotak kode.'); }
+};
+document.getElementById('btn-clear').onclick = () => { codeTextarea.value = ''; codeTextarea.dispatchEvent(new Event('input')); };
+document.getElementById('btn-sample').onclick = () => {
+  const idx = ANIMATION_PRESETS.findIndex((p) => p.combinedHtml === state.code.combinedHtml);
+  const next = ANIMATION_PRESETS[(idx + 1) % ANIMATION_PRESETS.length];
+  state.code.mode = 'combined';
+  state.code.combinedHtml = next.combinedHtml;
+  state.config.title = next.title;
+  state.config.durationSec = next.durationSec;
+  state.config.transparentMode = next.transparentRecommended;
+  saveState(); updateEditorUI(); updateSettingsUI(); refreshPreview(true);
+};
+
+document.getElementById('btn-safe-guides').onclick = () => {
+  state.showSafeGuides = !state.showSafeGuides;
+  document.getElementById('safe-guides-overlay').classList.toggle('hidden', !state.showSafeGuides);
+  document.getElementById('btn-safe-guides').className = `px-2.5 py-1 text-xs font-medium rounded-md ${state.showSafeGuides ? 'bg-blue-600/20 text-blue-300' : 'bg-white/5 text-zinc-400 hover:text-zinc-200'}`;
+};
+document.getElementById('btn-play-pause').onclick = () => {
+  state.isPaused = !state.isPaused;
+  document.getElementById('icon-pause').classList.toggle('hidden', state.isPaused);
+  document.getElementById('icon-play').classList.toggle('hidden', !state.isPaused);
+  previewIframe.contentWindow?.postMessage({ type: state.isPaused ? 'studio:pause' : 'studio:play' }, '*');
+};
+document.getElementById('btn-restart').onclick = () => refreshPreview(true);
+scrubber.oninput = () => {
+  state.isPaused = true;
+  document.getElementById('icon-pause').classList.add('hidden');
+  document.getElementById('icon-play').classList.remove('hidden');
+  const val = Number(scrubber.value);
+  timecodeLabel.textContent = `${formatTimecode(val)} / ${formatTimecode(state.config.durationSec * 1000)}`;
+  previewIframe.contentWindow?.postMessage({ type: 'studio:seek', timeMs: val }, '*');
+};
+
+window.addEventListener('message', (ev) => {
+  if (ev.source !== previewIframe.contentWindow) return;
+  if (ev.data?.type === 'studio:time') {
+    const t = Number(ev.data.timeMs) || 0;
+    scrubber.value = String(Math.round(t));
+    timecodeLabel.textContent = `${formatTimecode(t)} / ${formatTimecode(state.config.durationSec * 1000)}`;
+  }
+});
+
+document.getElementById('input-title').oninput = (e) => { state.config.title = e.target.value; saveState(); };
+document.getElementById('duration-range').oninput = (e) => { state.config.durationSec = Number(e.target.value); saveState(); updateSettingsUI(); refreshPreview(false); };
+document.getElementById('duration-number').onchange = (e) => { state.config.durationSec = Math.max(1, Math.min(60, Number(e.target.value) || 10)); saveState(); updateSettingsUI(); refreshPreview(true); };
+document.getElementById('btn-transparent-toggle').onclick = () => { state.config.transparentMode = !state.config.transparentMode; saveState(); updateSettingsUI(); refreshPreview(true); };
+document.getElementById('chk-strip-bg').onchange = (e) => { state.config.stripBodyBackground = e.target.checked; saveState(); refreshPreview(true); };
+document.getElementById('input-solid-bg').oninput = (e) => { state.config.solidBgColor = e.target.value; saveState(); updateSettingsUI(); refreshPreview(false); };
+
+document.getElementById('btn-render-mp4').onclick = () => runBrowserRender('mp4');
+document.getElementById('btn-render-mov').onclick = () => runBrowserRender('mov');
+document.getElementById('btn-header-render').onclick = () => {
+  if (state.tab !== 'editor') { switchTab('editor'); return; }
+  runBrowserRender(state.config.transparentMode ? 'mov' : 'mp4');
+};
+document.getElementById('btn-abort').onclick = () => state.abortController?.abort();
+
+new ResizeObserver(() => {
+  if (state.tab === 'editor') refreshPreview(true);
+}).observe(stageContainer);
+
+// Init
+updateEditorUI();
+updateSettingsUI();
+renderPresetsGallery();
+renderVault();
+refreshPreview(true);
+</script>
+</body>
+</html>
